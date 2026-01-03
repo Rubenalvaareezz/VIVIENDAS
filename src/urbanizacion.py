@@ -80,6 +80,41 @@ def vivienda_con_mejora_mas_rapida(viviendas: list[Vivienda]) ->tuple[str,str,in
         
 #EJERCICIO 4
 def calle_mayor_diferencia_precios(viviendas: list[Vivienda]) -> str:
+    diccionario= defaultdict(int)
     for v in viviendas:
-        es_par = v.numero % 2 == 0
+        if v.numero % 2 ==0:
+            diccionario[v.calle] += v.precio
+        else:
+            diccionario[v.calle] += v.precio
+    diferencias = []
+    for calle, precios in diccionario.items():
+        es_par = precios
+        es_impar = precios
+        diferencia = abs(es_impar-es_par)
+        diferencias.append((diferencia,calle))
+    resultado = max(diferencias, key = lambda t:t[0])
+    return resultado[1]
+
+#EJERCICIO 5
+def n_viviendas_top_valoradas_por_calle(viviendas: list[Vivienda],fecha: date|None = None,n: int = 3) -> dict[str,list[tuple[str,int,int]]]:
+    diccionario = defaultdict(list)
+    for v in viviendas:
+        if fecha is None or v.fecha_adquisicion >= fecha:
+            valor = v.precio + sum(m.coste for m in v.mejoras)
+            diccionario[v.calle].append((v.propietario,v.numero,valor))
+            diccionario[v.calle]= diccionario[v.calle][:n]
+    return (diccionario)
+
+def valor_metro_cuadrado_por_calle_y_año(viviendas: list[Vivienda]) ->list[tuple[int,list[tuple[str,float]]]]:
+    lista=[]
+
+    for v in viviendas:
+
+        media = v.precio/v.metros
+
+        lista.append((v.fecha_adquisicion.year,v.calle,media))
+
+    orden = sorted(lista)
+
+    return orden
         
